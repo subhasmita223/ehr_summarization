@@ -1,128 +1,246 @@
-# MediGRAF: A Hybrid Graph-RAG System for Natural Language Querying of Electronic Health Records
+# Hybrid Graph–Vector RAG for EHR Summarization
 
-A hybrid Retrieval-Augmented Generation (RAG) system that combines graph database queries with vector similarity search to answer medical questions from Electronic Health Records (EHR) data.
+A Hybrid Graph–Vector Retrieval-Augmented Generation (RAG) framework for patient-level Electronic Health Record (EHR) summarization using Neo4j knowledge graphs, semantic vector retrieval, and Large Language Models (LLMs).
+
+---
 
 ## Overview
 
-MediGRAF leverages the strengths of both structured graph queries and semantic vector search to provide accurate, context-aware responses to medical queries. The system uses Neo4j for graph storage and vector indexing, combined with OpenAI's language models for natural language understanding and generation.
+This project proposes a Hybrid Graph–Vector RAG architecture that combines:
+
+- Structured graph traversal using Neo4j
+- Semantic vector similarity search using embeddings
+- Large Language Models for grounded clinical summarization
+
+The framework is designed to improve contextual understanding, factual grounding, completeness, and hallucination reduction in patient-level EHR summarization.
+
+The system was developed as part of a B.Tech research project at Netaji Subhas University of Technology (NSUT).
+
+---
+
+## Research Motivation
+
+Electronic Health Records contain large volumes of structured and unstructured clinical information. Traditional retrieval systems struggle to effectively combine:
+
+- relational clinical data
+- longitudinal patient history
+- semantic understanding of clinical notes
+
+Standard vector-based RAG systems retrieve semantically relevant text but often fail to preserve relationships between diagnoses, procedures, medications, admissions, and ICU stays.
+
+This project addresses that limitation through a Hybrid Graph–Vector Retrieval-Augmented Generation framework.
+
+---
 
 ## Key Features
 
-- **Hybrid Search Architecture**: Combines Cypher graph queries with vector similarity search
-- **Flexible Filtering**: Filter by patient ID and note type (discharge summaries, radiology reports)
-- **Interactive Web Interface**: Streamlit-based UI for easy interaction
-- **Debug Information**: View generated Cypher queries and data sources
-- **Feedback System**: Built-in feedback collection for continuous improvement
+- Hybrid Retrieval Architecture
+  - Graph-based structured retrieval
+  - Vector-based semantic retrieval
 
-## Architecture
+- Neo4j Knowledge Graph
+  - Patients
+  - Admissions
+  - Diagnoses
+  - Procedures
+  - Medications
+  - Lab Events
+  - ICU Stays
+  - Radiology Reports
+  - Discharge Notes
 
-The system consists of several core components:
+- Text2Cypher Query Generation
+  - Converts natural language into Cypher queries
 
-- **Graph Database Layer**: Neo4j database storing patient records, medical notes, and their relationships
-- **Vector Search**: Embeddings for discharge notes and radiology reports with similarity search
-- **Query Pipeline**: LLM-powered Cypher query generation and answer synthesis
-- **Web Interface**: User-friendly Streamlit application
+- Semantic Vector Search
+  - OpenAI embedding-based retrieval
+  - HNSW vector indexing
 
-## Prerequisites
+- LLM-based Clinical Summarization
+  - Context-aware patient summaries
+  - Reduced hallucinations
+  - Improved grounding
 
-- Python 3.8 or higher
-- Neo4j database (4.4 or higher)
-- OpenAI API key
+- Streamlit Web Interface
+  - Interactive querying
+  - Clinical summary generation
+  - Debugging and retrieval inspection
+
+---
+
+## Proposed Architecture
+
+The framework combines two retrieval pipelines:
+
+### 1. Structured Graph Retrieval
+- Uses Neo4j graph traversal
+- Retrieves connected clinical entities
+- Preserves temporal and relational dependencies
+
+### 2. Semantic Vector Retrieval
+- Embeds clinical notes into vector space
+- Performs cosine similarity search
+- Retrieves semantically relevant text chunks
+
+Both retrieval outputs are consolidated and passed into the LLM for final patient-level summary generation.
+
+---
+
+## Tech Stack
+
+- Python
+- Neo4j
+- Streamlit
+- OpenAI API
+- LangChain
+- Vector Embeddings
+- Cypher Query Language
+
+---
+
+## Dataset
+
+This project uses the MIMIC-IV dataset:
+
+- Publicly available clinical dataset
+- De-identified patient records
+- Used for experimental evaluation
+
+The experimental graph contains:
+
+- ~69,730 nodes
+- ~59,630 relationships
+
+---
+
+## Project Structure
+
+```bash
+project/
+│
+├── src/
+│   ├── app.py
+│   ├── web_app.py
+│   ├── graph.py
+│   ├── chain.py
+│   ├── vector_search.py
+│   ├── config.py
+│
+├── examples/
+├── docs/
+├── requirements.txt
+└── README.md
+```
+
+---
 
 ## Installation
 
-1. Clone the repository:
+### Clone Repository
+
 ```bash
-git clone https://github.com/yourusername/medical-graphrag-public.git
-cd medical-graphrag-public
+git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
+cd YOUR_REPO
 ```
 
-2. Install dependencies:
+### Install Dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Set up environment variables:
-```bash
-cp .env.example .env
-# Edit .env with your actual configuration
-```
+### Configure Environment Variables
 
-4. Configure your Neo4j database connection and OpenAI API key in the `.env` file.
+Create a `.env` file:
 
-## Usage
-
-### Web Application
-
-Run the Streamlit web interface:
-```bash
-streamlit run src/web_app.py
-```
-
-The web interface provides:
-- Patient ID filtering (optional)
-- Note type selection (all notes, discharge only, radiology only)
-- Example queries to get started
-- Advanced settings for fine-tuning search parameters
-
-### Command Line Interface
-
-Run queries from the command line:
-```bash
-python src/app.py
-```
-
-## Configuration
-
-Create a `.env` file with the following variables:
-```
+```env
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USERNAME=neo4j
 NEO4J_PASSWORD=your_password
 NEO4J_DATABASE=neo4j
+
 OPENAI_API_KEY=your_openai_api_key
 ```
 
-## Query Examples
+---
 
-- "What imaging studies were performed for this patient?"
-- "Summarize the patient's discharge information"
-- "List the patient's current medications"
-- "What were the findings from the chest X-ray?"
-- "What is the patient's diagnosis?"
+## Running the Project
 
-## Development
+### Streamlit Web Interface
 
-### Project Structure
-```
-medical-graphrag-public/
-├── src/
-│   ├── app.py           # CLI interface
-│   ├── web_app.py       # Streamlit web interface
-│   ├── chain.py         # Core query pipeline
-│   ├── graph.py         # Graph database operations
-│   ├── vector_search.py # Vector similarity search
-│   └── config.py        # Configuration management
-├── examples/            # Example queries and configurations
-└── docs/               # Additional documentation
+```bash
+streamlit run src/web_app.py
 ```
 
-### Extending the System
+### Command Line Interface
 
-The modular architecture allows for easy extension:
-- Add new node types in the graph schema
-- Implement additional vector search strategies
-- Customize the LLM prompts for specific use cases
-- Add new UI features in the Streamlit interface
+```bash
+python src/app.py
+```
+
+---
+
+## Example Queries
+
+- “Summarize the patient’s clinical history”
+- “What were the findings from the radiology reports?”
+- “List all major diagnoses and medications”
+- “Summarize ICU stay information”
+- “What procedures were performed during admission?”
+
+---
+
+## Research Contributions
+
+This work contributes:
+
+- A Hybrid Graph–Vector RAG framework for EHR summarization
+- Integration of Text2Cypher with semantic retrieval
+- Graph-grounded summarization pipeline
+- Improved semantic grounding and hallucination reduction
+
+---
+
+## Experimental Results
+
+Compared with baseline and traditional RAG approaches, the proposed framework demonstrated improvements in:
+
+- Semantic Quality
+- Contextual Grounding
+- Completeness
+- Hallucination Reduction
+
+---
+
+## Future Work
+
+- Real-time hospital integration
+- Biomedical ontology integration
+- Multi-hop clinical reasoning
+- Larger-scale evaluation
+- Agentic clinical workflows
+
+---
+
+## Research Paper
+
+Hybrid Graph–Vector Retrieval Augmented Generation for EHR Summarization  
+Authors: Subhasmita Swain, Yashika, Savita Yadav  
+Department of Computer Science and Engineering  
+Netaji Subhas University of Technology (NSUT)
+
+---
 
 ## License
 
-This project is open source and available under the MIT License.
+MIT License
 
-## Contributing
+---
 
-Contributions are welcome! Please feel free to submit issues or pull requests.
+## Acknowledgements
 
-## Acknowledgments
-
-This project was developed as part of a Master's dissertation on improving medical information retrieval using graph-based and vector search techniques.
+- MIMIC-IV Dataset
+- Neo4j
+- OpenAI
+- LangChain
+- 
